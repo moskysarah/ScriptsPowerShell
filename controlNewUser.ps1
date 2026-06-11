@@ -1,0 +1,1 @@
+New-ADUser -Name "Jean Dupont" -SamAccountName "jdupont" -Department "Comptabilité" -Enabled $true

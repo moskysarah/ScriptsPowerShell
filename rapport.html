@@ -1,0 +1,31 @@
+$disqueC = Get-CimInstance -ClassName Win32_LogicalDisk -Filter "DeviceID='C:'"
+$libreGB = [Math]::Round($disqueC.FreeSpace / 1GB, 2)
+$tailleGB = [Math]::Round($disqueC.Size / 1GB, 2)
+$pourcentageLibre = [Math]::Round(($libreGB / $tailleGB) * 100, 2)
+
+# Choix de la couleur selon l'état
+if ($pourcentageLibre -lt 15) { $couleur = "red" } else { $couleur = "green" }
+
+# Création de la page Web de rapport
+$CodeHTML = @"
+<html>
+<head>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f4f4f9; padding: 20px; }
+        .card { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); max-width: 400px; }
+        .status { color: white; padding: 5px 10px; border-radius: 4px; display: inline-block; background-color: $couleur; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h2>Rapport de Supervision - Disque C:</h2>
+        <p><strong>Espace Total :</strong> $tailleGB GB</p>
+        <p><strong>Espace Libre :</strong> $libreGB GB ($pourcentageLibre %)</p>
+        <p><strong>Statut :</strong> <span class="status">$(if ($pourcentageLibre -lt 15) {"CRITIQUE"} else {"OK"})</span></p>
+    </div>
+</body>
+</html>
+"@
+
+$CodeHTML | Out-File -FilePath "C:\Users\ADMIN\Desktop\rapport.html" -Encoding utf8
+Write-Host "Le rapport HTML a été généré sur ton bureau !" -ForegroundColor Cyan
